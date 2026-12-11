@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ângulos inscritos e ângulos ao centro</title>
+<meta name="description" content="Aplicação interativa para explorar a relação entre o ângulo inscrito, o ângulo ao centro e o arco compreendido (9.º ano).">
+<style>
+:root{
+  --azul:#4472C4; --azul-esc:#2F5597; --laranja:#E07B39; --verde:#3A9D5D; --cinza:#5b6472;
+  --fundo:#f6f8fc; --cartao:#ffffff; --linha:#dfe5ef; --texto:#1f2733;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+header{background:var(--azul);color:#fff;padding:22px 20px 18px}
+header .wrap{max-width:1100px;margin:0 auto}
+header h1{margin:0;font-size:1.55rem;font-weight:700;letter-spacing:.2px}
+header p{margin:.3rem 0 0;opacity:.92}
+nav{background:#fff;border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5}
+nav .wrap{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px}
+nav button{border:0;background:none;padding:13px 14px;font:inherit;font-weight:600;color:var(--cinza);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--azul)}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px 18px}
+.card h2{margin:.1rem 0 .6rem;font-size:1.15rem;color:var(--azul-esc)}
+.card h3{margin:1rem 0 .4rem;font-size:1rem;color:var(--azul-esc)}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.handle{cursor:grab}
+.handle:active{cursor:grabbing}
+.medidas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.medida{border-radius:10px;padding:10px 12px;border:1px solid var(--linha)}
+.medida .rot{font-size:.85rem;color:var(--cinza)}
+.medida .val{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.m-ins{background:#fdf1e8;border-color:#f3cfb4}.m-ins .val{color:var(--laranja)}
+.m-cen{background:#eaf0fa;border-color:#c5d4ef}.m-cen .val{color:var(--azul)}
+.razao{margin-top:8px;padding:10px 12px;border-radius:10px;background:#eef7f1;border:1px solid #c7e6d2;display:none}
+.razao.on{display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#eaf0fa}
+.btn.prim{background:var(--azul);color:#fff}
+.btn.prim:hover{background:var(--azul-esc)}
+label.chk{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
+label.chk input{width:18px;height:18px;accent-color:var(--azul)}
+ol.perg{padding-left:1.25rem;margin:.4rem 0}
+ol.perg li{margin:.45rem 0}
+.dica{font-size:.92rem;color:var(--cinza)}
+.opcoes{display:grid;gap:8px;margin:10px 0}
+.opcoes button{text-align:left;border:1px solid var(--linha);background:#fff;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+.opcoes button:hover{border-color:var(--azul)}
+.opcoes button.certa{border-color:var(--verde);background:#eef7f1}
+.opcoes button.errada{border-color:#c94a4a;background:#fbeeee}
+.fb{min-height:1.5em;margin-top:6px;font-weight:600}
+.fb.ok{color:var(--verde)}.fb.ko{color:#b23b3b}
+.desafio-enun{font-size:1.05rem;margin:.4rem 0 .6rem}
+.linha-resp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linha-resp input{font:inherit;font-size:1.1rem;width:110px;padding:8px 10px;border:1px solid var(--linha);border-radius:8px}
+.placar{font-variant-numeric:tabular-nums;color:var(--cinza)}
+.tabela{width:100%;border-collapse:collapse;margin:.4rem 0}
+.tabela td,.tabela th{border:1px solid var(--linha);padding:8px 10px;text-align:left;vertical-align:top}
+.tabela th{background:#eaf0fa;color:var(--azul-esc)}
+footer{max-width:1100px;margin:0 auto;padding:0 14px 30px;color:var(--cinza);font-size:.88rem}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem;color:var(--cinza);margin-top:6px}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ângulos inscritos e ângulos ao centro</h1>
+  <p>Arrasta os pontos, observa as medidas e descobre a relação. Geometria, 9.º ano.</p>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="explorar">1. Explorar</button>
+  <button role="tab" aria-selected="false" data-tab="conjeturar">2. Conjeturar</button>
+  <button role="tab" aria-selected="false" data-tab="desafio">3. Desafio</button>
+  <button role="tab" aria-selected="false" data-tab="professor">Para o professor</button>
+</div></nav>
+
+<main>
+<!-- ============ EXPLORAR ============ -->
+<section id="explorar">
+ <div class="grid">
+  <div class="card">
+   <svg id="fig" viewBox="-170 -170 340 340" aria-label="Circunferência com ângulo inscrito e ângulo ao centro"></svg>
+   <div class="leg">
+     <span style="--c:#E07B39">ângulo inscrito</span>
+     <span style="--c:#4472C4">ângulo ao centro</span>
+     <span style="--c:#3A9D5D">arco compreendido</span>
+   </div>
+  </div>
+  <div class="card">
+   <h2>O que estás a ver</h2>
+   <p class="dica">O ponto <b>O</b> é o centro da circunferência. Os pontos <b>A</b> e <b>B</b> definem o arco. O ponto <b>P</b> é o vértice do ângulo inscrito. Arrasta A, B e P ao longo da circunferência.</p>
+   <div class="medidas">
+     <div class="medida m-ins"><div class="rot">Ângulo inscrito APB</div><div class="val" id="vIns">–</div></div>
+     <div class="medida m-cen"><div class="rot">Ângulo ao centro AOB</div><div class="val" id="vCen">–</div></div>
+   </div>
+   <div class="dica">Amplitude do arco compreendido AB: <b id="vArco">–</b></div>
+   <label class="chk"><input type="checkbox" id="cCentro" checked> Mostrar o ângulo ao centro</label>
+   <label class="chk"><input type="checkbox" id="cQ"> Mostrar um segundo vértice Q, sobre o mesmo arco</label>
+   <label class="chk"><input type="checkbox" id="cRazao"> Mostrar a relação entre as duas amplitudes</label>
+   <div class="razao" id="razao"></div>
+   <h3>Casos para experimentar</h3>
+   <div class="btns">
+     <button class="btn" id="bDiam">A e B nos extremos de um diâmetro</button>
+     <button class="btn" id="bOutro">P do outro lado do arco</button>
+     <button class="btn" id="bAleat">Posição aleatória</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CONJETURAR ============ -->
+<section id="conjeturar" hidden>
+ <div class="grid">
+  <div class="card">
+   <h2>Perguntas orientadoras</h2>
+   <ol class="perg">
+     <li>Mantém A e B fixos e arrasta só o ponto P, sem passar por A nem por B. A amplitude do ângulo inscrito muda?</li>
+     <li>Mostra o ângulo ao centro. Regista três pares de valores (inscrito, ao centro). Que relação encontras?</li>
+     <li>Coloca A e B nos extremos de um diâmetro. Quanto mede o ângulo inscrito? Muda se moveres P?</li>
+     <li>Passa P para o outro lado de A e B. Qual é agora o arco compreendido pelo ângulo? A relação mantém-se?</li>
+     <li>Mostra o segundo vértice Q. O que têm em comum os ângulos APB e AQB?</li>
+   </ol>
+   <p class="dica">Usa o separador «Explorar» para responder e escreve as conclusões no caderno antes de passares à pergunta seguinte.</p>
+  </div>
+  <div class="card">
+   <h2>Qual é a conjetura?</h2>
+   <p>Escolhe a frase que descreve o que observaste.</p>
+   <div class="opcoes" id="opcoes">
+     <button data-ok="0">O ângulo inscrito tem a mesma amplitude do ângulo ao centro.</button>
+     <button data-ok="1">O ângulo inscrito tem metade da amplitude do arco compreendido entre os seus lados.</button>
+     <button data-ok="0">O ângulo inscrito tem o dobro da amplitude do arco compreendido.</button>
+     <button data-ok="0">O ângulo inscrito depende da posição de P, mesmo com A e B fixos.</button>
+   </div>
+   <div class="fb" id="fbConj"></div>
+   <h3>Consequências</h3>
+   <p class="dica" id="consq" hidden>
+     Se a conjetura é verdadeira: (1) todos os ângulos inscritos que compreendem o mesmo arco têm a mesma amplitude;
+     (2) um ângulo inscrito numa semicircunferência é reto, porque o arco mede 180° e 180° : 2 = 90°.
+     Repara que estes casos não provam a relação: a demonstração faz-se com o triângulo isósceles OPA (OP = OA, porque são raios) e o ângulo externo de um triângulo.
+   </p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DESAFIO ============ -->
+<section id="desafio" hidden>
+ <div class="grid">
+  <div class="card">
+   <svg id="figD" viewBox="-170 -170 340 340" aria-label="Figura do desafio"></svg>
+  </div>
+  <div class="card">
+   <h2>Desafio</h2>
+   <p class="dica">Usa a relação que descobriste. Escreve a amplitude pedida, em graus.</p>
+   <p class="desafio-enun" id="dEnun"></p>
+   <div class="linha-resp">
+     <input id="dResp" type="number" inputmode="decimal" step="0.5" aria-label="Resposta em graus">
+     <span>°</span>
+     <button class="btn prim" id="dVer">Verificar</button>
+     <button class="btn" id="dNovo">Novo desafio</button>
+   </div>
+   <div class="fb" id="dFb"></div>
+   <p class="placar" id="dPlacar">Certas: 0 de 0</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PROFESSOR ============ -->
+<section id="professor" hidden>
+ <div class="card">
+  <h2>Nota para o professor</h2>
+  <table class="tabela">
+   <tr><th>Ano e tema</th><td>9.º ano, Geometria e Medida: circunferência, ângulo ao centro e ângulo inscrito.</td></tr>
+   <tr><th>Objetivo</th><td>Relacionar a amplitude de um ângulo inscrito com a do arco compreendido entre os seus lados (e com o ângulo ao centro correspondente) e aplicar essa relação a casos particulares, como o ângulo inscrito numa semicircunferência.</td></tr>
+   <tr><th>Dificuldades habituais</th><td>
+     Confundir ângulo inscrito com ângulo ao centro e considerar que têm a mesma amplitude;
+     identificar mal o arco compreendido quando o vértice muda de lado;
+     pensar que a amplitude do ângulo inscrito depende da posição do vértice;
+     aplicar «metade» ao contrário (dobro em vez de metade).</td></tr>
+   <tr><th>O que a aplicação permite</th><td>
+     Ver as duas amplitudes ao mesmo tempo enquanto se arrasta o vértice; destacar a cor o arco compreendido, mesmo quando o vértice passa para o outro lado;
+     comparar dois vértices sobre o mesmo arco; testar o caso do diâmetro; praticar com desafios gerados ao acaso.</td></tr>
+   <tr><th>Sugestão de aula</th><td>
+     (1) 10 min a explorar com as perguntas orientadoras, em pares; (2) discussão coletiva da conjetura;
+     (3) demonstração no quadro, a partir do caso em que um dos lados do ângulo inscrito passa pelo centro;
+     (4) desafios individuais e registo no caderno.</td></tr>
+   <tr><th>Limitações</th><td>
+     As medidas no ecrã são arredondadas às décimas e muitos exemplos não constituem uma demonstração.
+     A aplicação não trata ângulos com vértice no interior ou no exterior da circunferência.</td></tr>
+  </table>
+ </div>
+</section>
+</main>
+<footer>Aplicação criada por Albano Ribeiro, no âmbito da unidade curricular Tecnologias Digitais no Ensino da Matemática (Universidade do Algarve). Funciona no computador, no tablet e no telemóvel.</footer>
+
+<script>
+(function(){
+"use strict";
+const R=130, NS="http://www.w3.org/2000/svg";
+const AZUL="#4472C4", LAR="#E07B39", VERDE="#3A9D5D", CINZA="#5b6472";
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const norm=a=>((a%360)+360)%360;
+const pt=t=>({x:R*Math.cos(rad(t)), y:-R*Math.sin(rad(t))});
+const fmt=v=>{const r=Math.round(v*10)/10;return (Number.isInteger(r)?r.toFixed(0):r.toFixed(1)).replace(".",",")+"°";};
+
+// ângulo entre os vetores V->A e V->B (0..180)
+function angAt(V,A,B){
+  const ux=A.x-V.x,uy=A.y-V.y,vx=B.x-V.x,vy=B.y-V.y;
+  const c=(ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy);
+  return deg(Math.acos(Math.max(-1,Math.min(1,c))));
+}
+// arco compreendido pelo ângulo inscrito com vértice em tP: o arco AB que NÃO contém P
+// devolve {de, sweep} no sentido anti-horário (graus matemáticos)
+function arcoCompreendido(tA,tB,tP){
+  const s=norm(tB-tA), p=norm(tP-tA);
+  if(p>0 && p<s) return {de:tB, sweep:360-s}; // P está no arco A->B anti-horário, logo o arco é B->A
+  return {de:tA, sweep:s};
+}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function arcPath(t0,sweep,r){ // arco anti-horário de t0 com amplitude sweep, raio r, centrado na origem
+  const a=pt0(t0,r), b=pt0(t0+sweep,r);
+  const large=sweep>180?1:0;
+  return `M ${a.x} ${a.y} A ${r} ${r} 0 ${large} 0 ${b.x} ${b.y}`;
+}
+function pt0(t,r){return {x:r*Math.cos(rad(t)), y:-r*Math.sin(rad(t))};}
+function wedgeAt(V,A,B,r){ // pequeno arco do ângulo (<180) com vértice V
+  const a1=Math.atan2(-(A.y-V.y),A.x-V.x), a2=Math.atan2(-(B.y-V.y),B.x-V.x);
+  let d=deg(a2-a1); d=((d%360)+360)%360; let start=deg(a1), sw=d;
+  if(d>180){start=deg(a2); sw=360-d;}
+  const p1={x:V.x+r*Math.cos(rad(start)), y:V.y-r*Math.sin(rad(start))};
+  const p2={x:V.x+r*Math.cos(rad(start+sw)), y:V.y-r*Math.sin(rad(start+sw))};
+  return `M ${V.x} ${V.y} L ${p1.x} ${p1.y} A ${r} ${r} 0 0 0 ${p2.x} ${p2.y} Z`;
+}
+function sectorAt0(t0,sweep,r){
+  const a=pt0(t0,r), b=pt0(t0+sweep,r), large=sweep>180?1:0;
+  return `M 0 0 L ${a.x} ${a.y} A ${r} ${r} 0 ${large} 0 ${b.x} ${b.y} Z`;
+}
+
+/* ---------------- Figura (reutilizável) ---------------- */
+function Figura(svg,opts){
+  const g={}; svg.innerHTML="";
+  el("circle",{cx:0,cy:0,r:R,fill:"#fff",stroke:"#9aa6b8","stroke-width":2},svg);
+  g.arcoC=el("path",{fill:"none",stroke:VERDE,"stroke-width":7,"stroke-linecap":"round",opacity:.85},svg);
+  g.setorC=el("path",{fill:AZUL,"fill-opacity":.12,stroke:"none"},svg);
+  g.angC=el("path",{fill:AZUL,"fill-opacity":.35,stroke:AZUL,"stroke-width":1.5},svg);
+  g.OA=el("line",{stroke:AZUL,"stroke-width":2.2},svg); g.OB=el("line",{stroke:AZUL,"stroke-width":2.2},svg);
+  g.angQ=el("path",{fill:"#8e6bbf","fill-opacity":.35,stroke:"#8e6bbf","stroke-width":1.5},svg);
+  g.QA=el("line",{stroke:"#8e6bbf","stroke-width":2.2,"stroke-dasharray":"5 4"},svg); g.QB=el("line",{stroke:"#8e6bbf","stroke-width":2.2,"stroke-dasharray":"5 4"},svg);
+  g.angP=el("path",{fill:LAR,"fill-opacity":.4,stroke:LAR,"stroke-width":1.5},svg);
+  g.PA=el("line",{stroke:LAR,"stroke-width":2.6},svg); g.PB=el("line",{stroke:LAR,"stroke-width":2.6},svg);
+  g.txtC=el("text",{"font-size":12,"font-weight":700,fill:AZUL,"text-anchor":"middle"},svg);
+  g.txtP=el("text",{"font-size":12,"font-weight":700,fill:LAR,"text-anchor":"middle"},svg);
+  g.O=el("circle",{cx:0,cy:0,r:4,fill:"#1f2733"},svg);
+  el("text",{x:-20,y:-8,"font-size":14,"font-weight":700,fill:"#1f2733"},svg).textContent="O";
+  const mk=(name,color,drag)=>{
+    const c=el("circle",{r:drag?9:6,fill:color,stroke:"#fff","stroke-width":2.5,class:drag?"handle":""},svg);
+    const t=el("text",{"font-size":15,"font-weight":700,fill:"#1f2733","text-anchor":"middle","dominant-baseline":"middle"},svg); t.textContent=name;
+    return {c,t};
+  };
+  g.A=mk("A",VERDE,opts.drag); g.B=mk("B",VERDE,opts.drag); g.P=mk("P",LAR,opts.drag); g.Q=mk("Q","#8e6bbf",opts.drag);
+  return g;
+}
+function draw(g,s,show){
+  const A=pt(s.tA),B=pt(s.tB),P=pt(s.tP),Q=pt(s.tQ),O={x:0,y:0};
+  const arc=arcoCompreendido(s.tA,s.tB,s.tP);
+  g.arcoC.setAttribute("d",arcPath(arc.de,arc.sweep,R));
+  const cen=show.centro;
+  for(const k of ["setorC","angC","OA","OB","txtC"]) g[k].style.display=cen?"":"none";
+  if(cen){
+    g.setorC.setAttribute("d",sectorAt0(arc.de,arc.sweep,R));
+    g.angC.setAttribute("d",sectorAt0(arc.de,arc.sweep,26));
+    line(g.OA,O,A); line(g.OB,O,B);
+    const mid=pt0(arc.de+arc.sweep/2,44); g.txtC.setAttribute("x",mid.x); g.txtC.setAttribute("y",mid.y+4);
+    g.txtC.textContent=show.valores?fmt(arc.sweep):"";
+  }
+  line(g.PA,P,A); line(g.PB,P,B);
+  g.angP.setAttribute("d",wedgeAt(P,A,B,24));
+  const ins=angAt(P,A,B);
+  // etiqueta do inscrito: na bissetriz, para dentro
+  const ux=(A.x-P.x)/Math.hypot(A.x-P.x,A.y-P.y)+(B.x-P.x)/Math.hypot(B.x-P.x,B.y-P.y);
+  const uy=(A.y-P.y)/Math.hypot(A.x-P.x,A.y-P.y)+(B.y-P.y)/Math.hypot(B.x-P.x,B.y-P.y);
+  const n=Math.hypot(ux,uy)||1; g.txtP.setAttribute("x",P.x+ux/n*42); g.txtP.setAttribute("y",P.y+uy/n*42+4);
+  g.txtP.textContent=show.valores?fmt(ins):"";
+  const showQ=show.q;
+  for(const k of ["QA","QB","angQ"]) g[k].style.display=showQ?"":"none";
+  g.Q.c.style.display=g.Q.t.style.display=showQ?"":"none";
+  if(showQ){line(g.QA,Q,A);line(g.QB,Q,B);g.angQ.setAttribute("d",wedgeAt(Q,A,B,20));}
+  place(g.A,s.tA);place(g.B,s.tB);place(g.P,s.tP);place(g.Q,s.tQ);
+  return {ins, arco:arc.sweep};
+}
+function line(l,a,b){l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y);}
+function place(m,t){const p=pt(t),q=pt0(t,R+20);m.c.setAttribute("cx",p.x);m.c.setAttribute("cy",p.y);m.t.setAttribute("x",q.x);m.t.setAttribute("y",q.y);}
+
+/* ---------------- Explorar ---------------- */
+const svg=document.getElementById("fig");
+const st={tA:200,tB:340,tP:100,tQ:60};
+const show={centro:true,q:false,valores:true};
+const G=Figura(svg,{drag:true});
+const vIns=document.getElementById("vIns"),vCen=document.getElementById("vCen"),vArco=document.getElementById("vArco"),razao=document.getElementById("razao");
+function sameSide(){ // garante que Q fica do mesmo lado que P (mesmo arco compreendido)
+  const s=norm(st.tB-st.tA), pIn=(p=>p>0&&p<s)(norm(st.tP-st.tA)), qIn=(p=>p>0&&p<s)(norm(st.tQ-st.tA));
+  if(pIn!==qIn){ st.tQ = pIn ? norm(st.tA+s*0.3) : norm(st.tB+(360-s)*0.7); }
+}
+function render(){
+  sameSide();
+  const r=draw(G,st,show);
+  vIns.textContent=fmt(r.ins); vCen.textContent=show.centro?fmt(r.arco):"(escondido)"; vArco.textContent=fmt(r.arco);
+  if(document.getElementById("cRazao").checked){
+    razao.classList.add("on");
+    razao.innerHTML=`Ângulo inscrito : arco compreendido = ${fmt(r.ins)} : ${fmt(r.arco)} = <b>${(Math.round(r.ins/r.arco*1000)/1000).toString().replace(".",",")}</b>`;
+  } else razao.classList.remove("on");
+}
+// arrastamento
+let dragging=null;
+function toAngle(ev,s){
+  const p=s.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY;
+  const q=p.matrixTransform(s.getScreenCTM().inverse());
+  return norm(Math.round(deg(Math.atan2(-q.y,q.x))));
+}
+function tooClose(t,others){return others.some(o=>{const d=Math.abs(norm(t-o));return Math.min(d,360-d)<4;});}
+[["A",G.A],["B",G.B],["P",G.P],["Q",G.Q]].forEach(([k,m])=>{
+  m.c.addEventListener("pointerdown",e=>{dragging=k;m.c.setPointerCapture(e.pointerId);e.preventDefault();});
+});
+svg.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const t=toAngle(e,svg), key="t"+dragging;
+  const others=["tA","tB","tP","tQ"].filter(x=>x!==key && !(x==="tQ"&&!show.q) && !(key==="tQ"&&x==="tP") && !(key==="tP"&&x==="tQ")).map(x=>st[x]);
+  if(tooClose(t,others))return;
+  // P e Q não podem passar por A nem B sem que mude o arco; Q mantém-se do lado de P
+  if(dragging==="Q"){
+    const s=norm(st.tB-st.tA), pIn=(p=>p>0&&p<s)(norm(st.tP-st.tA)), qIn=(p=>p>0&&p<s)(norm(t-st.tA));
+    if(pIn!==qIn)return;
+  }
+  st[key]=t; render();
+});
+const stop=()=>{dragging=null;};
+svg.addEventListener("pointerup",stop); svg.addEventListener("pointercancel",stop);
+document.getElementById("cCentro").addEventListener("change",e=>{show.centro=e.target.checked;render();});
+document.getElementById("cQ").addEventListener("change",e=>{show.q=e.target.checked;render();});
+document.getElementById("cRazao").addEventListener("change",render);
+document.getElementById("bDiam").addEventListener("click",()=>{st.tA=180;st.tB=0;st.tP=110;st.tQ=50;render();});
+document.getElementById("bOutro").addEventListener("click",()=>{
+  const s=norm(st.tB-st.tA), pIn=(p=>p>0&&p<s)(norm(st.tP-st.tA));
+  st.tP = pIn ? norm(st.tB+(360-s)/2) : norm(st.tA+s/2);
+  st.tQ = pIn ? norm(st.tB+(360-s)/4) : norm(st.tA+s/4);
+  render();
+});
+document.getElementById("bAleat").addEventListener("click",()=>{
+  const a=Math.floor(Math.random()*360), s=40+Math.floor(Math.random()*240);
+  st.tA=a; st.tB=norm(a+s);
+  const outro=Math.random()<0.5; const p= outro ? norm(a+s*(0.2+0.6*Math.random())) : norm(a+s+(360-s)*(0.2+0.6*Math.random()));
+  st.tP=Math.round(p); st.tQ=Math.round(norm(p+ (outro? s*0.15 : (360-s)*0.15))); render();
+});
+render();
+
+/* ---------------- Separadores ---------------- */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==b.dataset.tab);
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+
+/* ---------------- Conjeturar ---------------- */
+const fbC=document.getElementById("fbConj");
+document.querySelectorAll("#opcoes button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#opcoes button").forEach(x=>x.classList.remove("certa","errada"));
+  if(b.dataset.ok==="1"){b.classList.add("certa");fbC.className="fb ok";fbC.textContent="Certo! É também metade do ângulo ao centro que compreende o mesmo arco.";document.getElementById("consq").hidden=false;}
+  else{b.classList.add("errada");fbC.className="fb ko";fbC.textContent="Volta ao separador «Explorar» e compara outra vez as duas amplitudes.";}
+}));
+
+/* ---------------- Desafio ---------------- */
+const svgD=document.getElementById("figD"), GD=Figura(svgD,{drag:false});
+const dEnun=document.getElementById("dEnun"),dResp=document.getElementById("dResp"),dFb=document.getElementById("dFb"),dPlacar=document.getElementById("dPlacar");
+let dS=null, certo=0,total=0, respondido=false;
+function novoDesafio(){
+  const tipo=Math.floor(Math.random()*3); // 0: dado o arco, achar o inscrito; 1: dado o inscrito, achar o arco; 2: diâmetro
+  let a=Math.floor(Math.random()*360), s;
+  if(tipo===2){ s=180; } else if(tipo===0){ s=2*(15+Math.floor(Math.random()*71)); } else { s=2*(15+Math.floor(Math.random()*125)); } // arco par
+  const tA=a,tB=norm(a+s);
+  const tP=Math.round(norm(a+s+(360-s)*(0.25+0.5*Math.random())));
+  dS={tA,tB,tP,tQ:tP,tipo};
+  const r=draw(GD,dS,{centro:tipo!==1,q:false,valores:false});
+  if(tipo===0){ dS.sol=r.arco/2; dEnun.innerHTML=`O ângulo ao centro AOB mede <b>${fmt(r.arco)}</b>. Quanto mede o ângulo inscrito APB?`; }
+  if(tipo===1){ dS.sol=r.arco; dEnun.innerHTML=`O ângulo inscrito APB mede <b>${fmt(r.ins)}</b>. Qual é a amplitude do arco AB compreendido?`; }
+  if(tipo===2){ dS.sol=90; dEnun.innerHTML=`[AB] é um diâmetro da circunferência. Quanto mede o ângulo inscrito APB?`; }
+  dResp.value=""; dFb.textContent=""; dFb.className="fb"; respondido=false; dResp.focus({preventScroll:true});
+}
+function verificar(){
+  const v=parseFloat(String(dResp.value).replace(",","."));
+  if(isNaN(v)){dFb.className="fb ko";dFb.textContent="Escreve um número.";return;}
+  const ok=Math.abs(v-dS.sol)<0.06;
+  if(!respondido){total++; if(ok)certo++; respondido=true;}
+  dFb.className="fb "+(ok?"ok":"ko");
+  dFb.textContent= ok ? "Certo!" :
+    (dS.tipo===1 ? `Ainda não. O arco mede o dobro do ângulo inscrito: ${fmt(dS.sol)}.` :
+     dS.tipo===2 ? "Ainda não. O arco compreendido é uma semicircunferência (180°), por isso o ângulo inscrito mede 90°." :
+                   `Ainda não. O ângulo inscrito mede metade do ângulo ao centro: ${fmt(dS.sol)}.`);
+  if(!ok) draw(GD,dS,{centro:true,q:false,valores:true});
+  dPlacar.textContent=`Certas: ${certo} de ${total}`;
+}
+document.getElementById("dVer").addEventListener("click",verificar);
+dResp.addEventListener("keydown",e=>{if(e.key==="Enter")verificar();});
+document.getElementById("dNovo").addEventListener("click",novoDesafio);
+novoDesafio();
+})();
+</script>
+</body>
+</html>
